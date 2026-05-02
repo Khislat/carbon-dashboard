@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
-import Link from "next/link";
+import { useEffect, useMemo } from "react";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { useEmissionStore } from "@/store/useEmissionStore";
+import {
+  aggregateMonthlyTotals,
+  getFilteredCompanies,
+  monthOverMonthChange,
+  topEmitterCompany,
+  totalEmissionsTons,
+} from "@/lib/emissions";
 
 export default function DashboardPage() {
   const {
-    countries,
     companies,
+    countries,
     posts,
+    filters,
     dataStatus,
     dataError,
     loadReferenceData,
@@ -19,76 +27,82 @@ export default function DashboardPage() {
     void loadReferenceData();
   }, [loadReferenceData]);
 
+  const filtered = useMemo(
+    () => getFilteredCompanies(companies, filters),
+    [companies, filters]
+  );
+
+  const mom = useMemo(() => {
+    const pts = aggregateMonthlyTotals(filtered);
+    return monthOverMonthChange(pts);
+  }, [filtered]);
+
+  const top = useMemo(() => topEmitterCompany(filtered), [filtered]);
+
+  const subtitle = useMemo(() => {
+    if (dataStatus !== "ready") return undefined;
+    const parts: string[] = [];
+    if (mom.pct != null) {
+      const arrow = mom.pct >= 0 ? "↑" : "↓";
+      parts.push(
+        `Latest month vs prior: ${arrow} ${Math.abs(mom.pct).toFixed(1)}% (filtered)`
+      );
+    }
+    if (top) {
+      parts.push(`Top emitter: ${top.name}`);
+    }
+    return parts.join(" · ");
+  }, [dataStatus, mom.pct, top]);
+
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 px-6 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-emerald-400/90">
-              HanaLoop exercise
-            </p>
-            <h1 className="text-lg font-semibold text-white">Dashboard</h1>
-          </div>
-          <Link
-            href="/"
-            className="text-sm text-zinc-400 underline-offset-4 hover:text-zinc-200 hover:underline"
+    <DashboardShell title="Emissions overview" subtitle={subtitle}>
+      {dataStatus === "loading" && (
+        <p className="text-sm text-zinc-400" role="status">
+          Loading reference data (simulated network latency)…
+        </p>
+      )}
+
+      {dataStatus === "error" && (
+        <div
+          className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-100"
+          role="alert"
+        >
+          <p className="font-medium">Could not load data</p>
+          <p className="mt-1 text-red-200/90">{dataError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              clearDataError();
+              void loadReferenceData();
+            }}
+            className="mt-3 rounded-md bg-red-900/80 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800"
           >
-            Home
-          </Link>
+            Retry
+          </button>
         </div>
-      </header>
+      )}
 
-      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
-        {dataStatus === "loading" && (
-          <p className="text-sm text-zinc-400" role="status">
-            Loading reference data (simulated network latency)…
-          </p>
-        )}
-
-        {dataStatus === "error" && (
-          <div
-            className="rounded-lg border border-red-900/60 bg-red-950/40 px-4 py-3 text-sm text-red-100"
-            role="alert"
-          >
-            <p className="font-medium">Could not load data</p>
-            <p className="mt-1 text-red-200/90">{dataError}</p>
-            <button
-              type="button"
-              onClick={() => {
-                clearDataError();
-                void loadReferenceData();
-              }}
-              className="mt-3 rounded-md bg-red-900/80 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800"
-            >
-              Retry
-            </button>
-          </div>
-        )}
-
-        {dataStatus === "ready" && (
-          <section className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Countries" value={countries.length} />
-            <StatCard label="Companies" value={companies.length} />
-            <StatCard label="Posts" value={posts.length} />
+      {dataStatus === "ready" && (
+        <>
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Total tCO₂e (filtered)"
+              value={totalEmissionsTons(filtered).toLocaleString(undefined, {
+                maximumFractionDigits: 0,
+              })}
+            />
+            <StatCard label="Countries" value={String(countries.length)} />
+            <StatCard label="Companies in view" value={String(filtered.length)} />
+            <StatCard label="Posts" value={String(posts.length)} />
           </section>
-        )}
 
-        {dataStatus === "ready" && (
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-300">
-            <p className="font-medium text-zinc-100">Next steps</p>
-            <ul className="mt-2 list-inside list-disc space-y-1 text-zinc-400">
-              <li>Navigation drawer + charts (Recharts)</li>
-              <li>Filters wired to store</li>
-              <li>Posts editor with optimistic updates + rollback</li>
-            </ul>
-          </section>
-        )}
-      </main>
-    </div>
+        </>
+      )}
+    </DashboardShell>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3">
       <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
