@@ -28,9 +28,9 @@ npm run lint
 
 ## Architecture (draft)
 
-- **Data:** `lib/api.ts` — simulated latency + occasional write failures.
-- **State:** Zustand (or Context) — separate UI layout state vs filters vs fetched entities.
-- **UI:** App Router layout with navigation drawer + main content.
+- **Data:** `lib/types.ts`, `lib/seed.ts`, `lib/api.ts` — simulated latency (reads) + ~15% random failure on `createOrUpdatePost`.
+- **State:** `store/useEmissionStore.ts` — reference data + `filters` placeholder + `loadReferenceData()`.
+- **UI:** `/dashboard` smoke-test: loading + error + retry (charts and drawer next).
 
 ## Commit workflow (for reviewers)
 
