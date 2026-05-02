@@ -3,7 +3,10 @@
 import { useEffect, useMemo } from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { useEmissionStore } from "@/store/useEmissionStore";
+import { EmissionsLineChart } from "@/components/charts/EmissionsLineChart";
+import { EmissionsPieChart } from "@/components/charts/EmissionsPieChart";
 import {
+  aggregateBySource,
   aggregateMonthlyTotals,
   getFilteredCompanies,
   monthOverMonthChange,
@@ -38,6 +41,16 @@ export default function DashboardPage() {
   }, [filtered]);
 
   const top = useMemo(() => topEmitterCompany(filtered), [filtered]);
+
+  const monthlySeries = useMemo(
+    () => aggregateMonthlyTotals(filtered),
+    [filtered]
+  );
+
+  const sourceBreakdown = useMemo(
+    () => aggregateBySource(filtered),
+    [filtered]
+  );
 
   const subtitle = useMemo(() => {
     if (dataStatus !== "ready") return undefined;
@@ -96,6 +109,20 @@ export default function DashboardPage() {
             <StatCard label="Posts" value={String(posts.length)} />
           </section>
 
+          <section className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div>
+              <h2 className="mb-3 text-sm font-semibold text-zinc-200">
+                Monthly total (t CO₂e)
+              </h2>
+              <EmissionsLineChart data={monthlySeries} />
+            </div>
+            <div>
+              <h2 className="mb-3 text-sm font-semibold text-zinc-200">
+                By source
+              </h2>
+              <EmissionsPieChart data={sourceBreakdown} />
+            </div>
+          </section>
         </>
       )}
     </DashboardShell>
