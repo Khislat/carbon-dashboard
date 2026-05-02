@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Carbon Emissions Dashboard (HanaLoop take-home)
 
-## Getting Started
+Executive-facing dashboard for monthly GHG emissions, company breakdown, and notes (posts). Built for the HanaLoop frontend exercise.
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js 18.17+** (recommended: **20 LTS**). This repo includes `.nvmrc` for `nvm use`.
 
 ```bash
+nvm use   # if you use nvm
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # production build
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Assumptions (draft — extend as you implement)
 
-## Learn More
+- Monthly `yearMonth` (e.g. `2024-01`) is the primary time grain.
+- Emission `source` values map to **GHG Scope** groups for charts (document the mapping in code + here).
+- “Carbon tax exposure” uses a **mock rate** for illustration only, not legal advice.
+- Countries list is used for filters; company `country` references country codes.
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture (draft)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Data:** `lib/api.ts` — simulated latency + occasional write failures.
+- **State:** Zustand (or Context) — separate UI layout state vs filters vs fetched entities.
+- **UI:** App Router layout with navigation drawer + main content.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Commit workflow (for reviewers)
 
-## Deploy on Vercel
+Small, vertical slices, e.g.:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. `chore: scaffold Next.js` (already: initial create-next-app)
+2. `feat: add types, seed data, fake API`
+3. `feat: dashboard layout + navigation`
+4. `feat: charts and KPIs`
+5. `feat: posts with optimistic updates`
+6. `docs: finalize README, time spent, AI usage`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Time spent
+
+| Session | Hours | Notes |
+|--------|-------|-------|
+| _TBD_  | _TBD_ | Update as you go |
+
+**Total (target):** 8–12h focused (assignment); max ~3 days wall clock.
+
+## AI usage
+
+Document tools, prompts, and what you reviewed or changed manually (required for some interview steps).
+
+## License
+
+Private / exercise — adjust before publishing if needed.
