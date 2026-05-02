@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dashboard/companies", label: "Companies" },
+  { href: "/dashboard/posts", label: "Notes" },
 ] as const;
 
 type Props = {
