@@ -5,6 +5,7 @@ import { DashboardShell } from "@/components/layout/DashboardShell";
 import { useEmissionStore } from "@/store/useEmissionStore";
 import { EmissionsLineChart } from "@/components/charts/EmissionsLineChart";
 import { EmissionsPieChart } from "@/components/charts/EmissionsPieChart";
+import { FilterBar } from "@/components/dashboard/FilterBar";
 import {
   aggregateBySource,
   aggregateMonthlyTotals,
@@ -97,6 +98,7 @@ export default function DashboardPage() {
 
       {dataStatus === "ready" && (
         <>
+          <FilterBar />
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               label="Total tCO₂e (filtered)"

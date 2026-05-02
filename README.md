@@ -30,7 +30,7 @@ npm run lint
 
 - **Data:** `lib/types.ts`, `lib/seed.ts`, `lib/api.ts` — simulated latency (reads) + ~15% random failure on `createOrUpdatePost`.
 - **State:** `store/useEmissionStore.ts` — reference data + `filters` placeholder + `loadReferenceData()`.
-- **UI:** `/dashboard` smoke-test: loading + error + retry (charts and drawer next).
+- **UI:** Responsive drawer shell, `/dashboard` charts (Recharts) + country/company filters, `/dashboard/companies` table.
 
 ## Commit workflow (for reviewers)
 
